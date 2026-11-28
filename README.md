@@ -1,45 +1,142 @@
 # RetailThanks
 
-Automatic private buff thank-you whispers for **World of Warcraft Retail 12.1.0** (interface 120100). Beta by Sinestro with 28 varied English replies, no consecutive random repeat, a 60-second per-player cooldown, and three-second global limit.
+Friendly automatic thank-you whispers and targeted built-in emotes, plus custom emote drafts for
+**World of Warcraft: Retail 12.1.5**, by Sinestro.
 
-Whispering is fully automatic when a qualifying buff and its caster are readable. No manual send step is required. Earlier SAY settings migrate to WHISPER on load.
+## Features
 
-## Behavior and limitations
+- Thanks players for newly applied or refreshed helpful buffs whose reported duration is **strictly greater than five minutes (300 seconds)**. Three-minute Battle Shout and buffs lasting exactly five minutes are ignored.
+- Uses 28 varied thank-you messages and avoids repeating the same reply twice in a row.
+- Supports your own random whisper list in a separate **Edit replies** window. Paste one reply per line; use shared lists or a different list for each character.
+- Supports custom whispers with `{name}` for the buff caster's character name and `%s` for the buff name.
+- Can save a different custom whisper for each character, or use one shared message. Existing shared messages remain the default.
+- Sends a private whisper by default, or a targeted emote without requiring the buff caster to be selected.
+- In **Emote** mode, leave the field blank for automatic Thank or random animated emotes. With custom text saved, a prompt offers **Prepare emote** after a buff: click it, then press Enter to send. Custom text uses `{name}` and `%s` and does not animate your character.
+- Waits five seconds after detecting a qualifying buff before replying.
+- Supports fixed `THANK` emotes or random positive emotes such as Salute, Bow, Wave, Cheer, and Applaud.
+- Random animated emotes wait for you to stop moving or falling, for up to 10 extra seconds after the configured delay. Default THANK, custom text, and whispers do not use this movement wait.
+- Replies to different players are spaced three seconds apart rather than dropping the second reply. Waiting replies expire if they become too old.
+- Can suppress whispers when the buff came from a party or raid member while still allowing emotes.
+- Includes an ignored-buff list using spell names or spell IDs, useful for buffs such as Campfire.
+- Ignores self-buffs, NPC buffs, permanent or unknown-duration effects, short effects such as Renew, and existing buffs restored during login, reloads, portals, or zone/instance transfers.
+- Attempts both whisper and emote replies during combat, while still skipping safely when the client hides aura or caster information or blocks the action.
+- Includes a saved option to hide the minimap button.
+- Settings persist across reloads and logouts.
 
-- Watches newly applied or refreshed helpful buffs lasting **strictly longer than two minutes**.
-- Ignores self-buffs, NPCs, short heals-over-time, permanent/unknown durations, and pre-existing buffs on login/reload/zoning/combat exit.
-- Works **out of combat only**. Uses readable `sourceUnit`, `UnitGUID`, and `UnitFullName` values.
-- Skips unknown or secret casters rather than guessing. Some strangers' buffs may therefore receive no thanks.
-- Does not depend on combat-log access or Forever's caster-GUID API.
-- Client restrictions can still block chat. Counters record API requests, not confirmed delivery.
+## Install
 
-## Install and commands
+Download the release ZIP, not GitHub's source archive. Extract the **RetailThanks** folder into your Retail client's `_retail_/Interface/AddOns` directory, then restart the client if it was open. Enable `RetailThanks` in the AddOns list. Disable any other automatic thank-you addon to avoid duplicate messages.
 
-Extract `RetailThanks` into `_retail_/Interface/AddOns`, restart the client, and enable the addon. Do not run another auto-thanks addon alongside it.
+This release targets Retail 12.1.5 and also lists 12.1.0. It uses the caster-GUID aura API when available, with readable native source-unit detection as a fallback. Unknown/hidden casters are skipped. Chat messaging lockdown is checked before attempting automatic replies; combat does not itself disable replies, but readable data and client permission are still required.
 
-- `/rthanks status` - settings and diagnostics.
-- `/rthanks mode whisper` - automatic private replies (default).
-- `/rthanks mode emote` - built-in THANK emote directed at the buff caster.
-- `/rthanks on` / `/rthanks off` - enable or disable.
-- `/rthanks preview` - local preview only.
-- `/rthanks groups on|off` - include buffs while grouped (default on).
-- `/rthanks cooldown 60` - 30-3600 seconds per player.
-- `/rthanks message Thanks for %s!` - custom reply; `%s` becomes the buff name.
-- `/rthanks message random` - restore all 28 replies.
-- `/rthanks debug` - local debug output.
+The final structure must be:
 
-`/retailthanks` is an alias. The selected mode persists across reloads. `channel` is an alias for `mode`; SAY is not supported.
+`Interface/AddOns/RetailThanks/RetailThanks.toc`
 
-Emote mode uses the game's fixed thank-you, not the 28 whisper phrases or custom text. It passes the caster's plain character name (without a realm suffix) to the emote API; whispers keep their realm-qualified addresses. It never changes your target or requires you to target the caster. The equivalent fix was verified in-game on Forever; targeted delivery on this client still needs testing. Range/client restrictions may prevent the intended result. Failed requests do not trigger a whisper fallback or retry. Mode changes cancel pending replies.
+## In-game options
 
-Emote return values are handled as restriction flags, matching [Blizzard's chat UI](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_ChatFrameBase/Shared/ChatFrameEditBox.lua), rather than as success flags.
+Open the settings window with:
 
-## Testing
+`/rthanks gui`
 
-Out of combat, ask a party member for a long buff. Expect an automatic whisper after one second. Refresh within 60 seconds should not send another. Renew, self-buffs, and reloads should not generate thanks. In-game validation is still required.
+You can also click the blue Thank You heart button on the minimap's outer edge (bottom-left by default). Drag the button around the minimap to reposition it; its position is saved. The options window controls enabling the addon, Whisper or Emote mode, reply delay, cooldown, group behavior, random emotes, custom messages, and ignored buffs. Settings are saved automatically. Valid delay and cooldown values save as you type; pressing Enter is not required.
 
-Run `lua5.1 tests/test.lua` from the repository root. `build.ps1` packages the addon. API references checked against the [Retail UI source](https://github.com/Gethe/wow-ui-source/tree/live), build 12.1.0 (69933).
+Click the minimap icon once to open options and again to close them, including when the icon is inside Leatrix Plus's button bag. `/rthanks gui` always opens options.
 
-Source: https://github.com/DjSinestro1/RetailThanks
+Uncheck **Show minimap button** to hide the button. This choice is saved across reloads and logouts. You can always reopen settings with `/rthanks gui` and show it again.
+
+**Square minimaps and icon bags:** when Leatrix Plus or another addon provides the shared LibDBIcon/LibDataBroker libraries, RetailThanks registers a standard icon so Leatrix's minimap button bag can collect it and control its placement. Your existing button position and visibility are preserved. Without those libraries, the standalone button follows round or square minimap edges and adjusts when the map is resized. No separate library download is required.
+
+### Shared or character-specific reply text
+
+Leave **Use character-specific reply text** unchecked to use shared text. Existing custom whispers keep working this way by default.
+
+To give an alt its own roleplay message, check that option in `/rthanks gui`, type the character's message, and click **Save message**. That character remembers both the text and the checked option across logouts. Other characters keep their own choice. Whisper and custom-emote text are saved separately within each scope.
+
+Switching the checkbox displays the saved text for that scope without deleting the other scope's text. A new character-specific slot starts blank. Saving a blank whisper uses rotating replies; saving a blank custom emote uses built-in Thank or random animations. **Reset defaults** clears only the selected scope's reply text.
+
+Only the custom reply text and its scope choice are character-specific. Modes, cooldowns, reply delays, and the other settings remain shared.
+
+### Make your own whisper reply list
+
+1. Open `/rthanks gui` and select **Whisper**.
+2. Choose shared text or check **Use character-specific reply text** for this character only.
+3. Click **Edit replies** next to the reply summary.
+4. Enter one reply per line, or paste your whole list. `{name}` inserts the caster and `%s` inserts the buff.
+5. Click **Save**. The summary shows **Custom list** and the number of replies.
+
+For example:
+
+```text
+Cheers, {name}! Appreciate the %s.
+{name}, you're a legend. Thanks!
+That buff will come in handy. Much appreciated!
+```
+
+Whispers choose randomly from the saved list without repeating the previous reply when there is more than one. You can save up to 100 different replies, each up to 200 bytes before inserting names. Blank lines and identical duplicate lines are ignored. Invalid lines are identified before saving; your previous list stays intact until the new list is valid and saved.
+
+**Cancel**, the X button, or Escape discards unsaved edits. **Restore defaults**, or saving an empty list, restores the 28 built-in whispers for the selected scope. Saving the main **Custom whisper** field switches back to a single reply without deleting your saved list; reopen **Edit replies** and save to reactivate it. **Reset defaults** clears the selected scope's saved list too.
+
+Whisper lists are automatic and do not affect emotes. The same delay, cooldown, buff-duration requirement, and group filters still apply.
+
+### Write a custom emote
+
+1. Open `/rthanks gui` and select **Emote**.
+2. In **Custom emote**, enter `{name}, thanks for the %s!` or your own wording.
+3. Click **Save message**.
+4. After someone gives you a qualifying buff, click **Prepare emote** on the prompt, then press **Enter** to send.
+
+`{name}` becomes the caster's name and `%s` becomes the buff's name. WoW supplies your character's name at the start, as it does for a manually typed `/em`. You may include a leading `/em` in the settings text if you prefer; it is removed before saving. The same text box edits custom whispers in Whisper mode, and each mode keeps its own text.
+
+With custom text saved, a small prompt appears after the configured reply delay, showing the caster and your message. Click **Prepare emote** to fill the normal chat box, then **press Enter to send**. Escape cancels the chat draft; **Skip** dismisses a pending prompt. Nothing is sent or focused automatically, and an already-open chat message is not overwritten. No whisper or built-in animation is sent as well.
+
+Custom emote prompts expire after 60 seconds and at most five are kept, with one per caster. Disabling the addon, zoning, or changing relevant settings clears pending prompts. The per-caster cooldown starts when you prepare a draft; diagnostics count it as prepared, not confirmed sent, because you may edit or cancel it in chat.
+
+**Why the extra step?** This version prepares custom text emotes for manual sending to respect client restrictions. The addon no longer attempts that blocked send, even inside an instance. Your Enter key sends through the normal game chat instead. Whispers and built-in Thank/random emotes remain automatic when the client permits them.
+
+To return to automatic built-in emotes, clear the custom emote text and click **Save message**. The normal Thank emote is directed at the buff caster by name without targeting them or clicking Prepare. The random-animations checkbox chooses random built-in emotes instead. `/rthanks preview` shows a local sample without sending it.
+
+## Commands
+
+| Command | Action |
+| --- | --- |
+| `/rthanks gui` | Open the in-game options window |
+| `/rthanks minimap on` / `/rthanks minimap off` | Show or hide the minimap button |
+| `/rthanks status` | Show settings and session diagnostics |
+| `/rthanks on` / `/rthanks off` | Enable or disable automatic replies |
+| `/rthanks mode whisper` | Send a private whisper; default mode |
+| `/rthanks mode emote` | Offer custom emote drafts, or automatically use Thank/random emotes if the text is blank |
+| `/rthanks delay 5` | Set the reply delay from 0 to 60 seconds |
+| `/rthanks cooldown 60` | Set the per-player cooldown from 10 to 3600 seconds; default 60 |
+| `/rthanks groups on` / `/rthanks groups off` | Allow or suppress all thanks while grouped |
+| `/rthanks groupwhisper on` / `/rthanks groupwhisper off` | Allow or suppress whispers to party/raid buff casters |
+| `/rthanks emotes thank` / `/rthanks emotes random` | Choose fixed THANK or random positive emotes |
+| `/rthanks messagescope global` / `/rthanks messagescope character` | Choose the shared or character-specific custom whisper |
+| `/rthanks message Thank you {name} for the %s!` | Set a custom whisper; `{name}` becomes the caster's name and `%s` becomes the buff name |
+| `/rthanks message random` | Use the 28 rotating messages in the selected scope |
+| `/rthanks emotetext <text>` | Save custom `/em` text in the selected scope |
+| `/rthanks emotetext default` | Clear custom emote text and restore built-in Thank/random emotes |
+| `/rthanks ignore add <name or ID>` | Add a buff to the ignore list |
+| `/rthanks ignore remove <name or ID>` | Remove a buff from the ignore list |
+| `/rthanks ignore list` | Show ignored buffs |
+| `/rthanks ignore clear` | Clear the ignored-buff list |
+| `/rthanks preview` | Show a local sample without sending anything |
+| `/rthanks debug` | Toggle local chat-attempt diagnostics |
+
+`/retailthanks` and `/RetailThanks` are aliases for `/rthanks`.
+
+For example, `Thank you {name} for the %s!` becomes `Thank you Steamboots for the Blessing of Might!`. This works in the custom-whisper field in `/rthanks gui` as well as with the message command. Use `/rthanks preview` to check it locally with example names.
+
+The message commands and preview use the selected scope. The Save message button edits custom emote text in Emote mode, and custom whisper text in Whisper mode. The earlier `/rthanks mode custom` command remains an alias for Emote for compatibility, not a separate mode.
+
+## Important behavior
+
+The addon intentionally ignores buffs that were already present during login, reload, zoning, or instance transfers so it does not thank everyone nearby for old buffs. New qualifying buffs must be detected while the client is ready. Combat does not automatically cancel a reply, but client restrictions, range limits, or unreadable aura data can still prevent it. Blocked actions are not repeatedly retried.
+
+Random animated emotes are selected only after the player is confirmed stationary and not falling. While moving, the addon waits up to 10 additional seconds after the normal reply delay, then discards the reply instead of sending a stale thank-you. If movement information is unavailable or hidden, it uses the same bounded wait. Default THANK does not require readable movement information. This does not guarantee that the client will play an animation or deliver an emote.
+
+When two players buff you close together, their replies queue with three-second anti-spam spacing. Waiting is bounded to avoid sending stale replies. The per-caster cooldown is shared across reply modes: switching from Whisper to Emote does not thank the same player again immediately. `/rthanks status` shows the last reply decision to help identify cooldown, movement, or client-blocking problems.
+
+Whispers use the caster's realm-qualified name. Emotes use the caster's plain character name and do not read or change your selected target.
 
 All rights reserved. No affiliation with Blizzard Entertainment.

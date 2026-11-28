@@ -1,8 +1,11 @@
-## Interface: 120100
+## Interface: 120105, 120100
 ## Title: RetailThanks
-## Notes: Automatic buff thank-you whispers. Retail beta; skips restricted auras.
+## Notes: Automatic thank-you whispers and targeted emotes for buffs lasting over five minutes.
 ## Author: Sinestro
-## Version: 0.1.0-beta.4
+## Version: 1.0.0
+## IconTexture: Interface\AddOns\RetailThanks\minimap.tga
 ## SavedVariables: RetailThanksDB
+## SavedVariablesPerCharacter: RetailThanksCharDB
+## OptionalDeps: Leatrix_Plus
 
 RetailThanks.lua
